@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Langit & Bumi — Dashboard Cuaca dan Gempa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="pemilih.css">
+  <!-- Tema aktif; diganti oleh pemilih desain -->
+  <link rel="stylesheet" id="cssTema" href="desain/01-kaca-malam.css">
+  <script src="tema.js"></script>
+</head>
+<body>
+  <!-- Latar animasi: hujan, awan, bintang, atau sinar matahari sesuai cuaca -->
+  <canvas id="langit"></canvas>
+
+  <header class="atas">
+    <div class="merek">
+      <span class="logo"></span>
+      <div>
+        <h1>Langit &amp; Bumi</h1>
+        <p>Cuaca dan gempa Indonesia, data langsung</p>
+      </div>
+    </div>
+    <form id="formCari" class="cari" autocomplete="off">
+      <label for="inputKota" class="sr-only">Cari kota</label>
+      <input id="inputKota" type="search" placeholder="Cari kota, misal: Tangerang">
+      <button type="submit">Cari</button>
+      <button type="button" id="tombolLokasi" title="Pakai lokasi saya" aria-label="Pakai lokasi saya">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+      </button>
+      <ul id="saranKota" class="saran" role="listbox"></ul>
+    </form>
+    <div class="jam" id="jam">--:--:--</div>
+  </header>
+
+  <main class="grid">
+    <!-- Kartu cuaca sekarang -->
+    <section class="kartu sekarang">
+      <div class="label">Cuaca sekarang</div>
+      <h2 id="namaKota">Memuat…</h2>
+      <div class="suhu-baris">
+        <div class="ikon-cuaca" id="ikonCuaca"></div>
+        <div>
+          <div class="suhu"><span id="suhu">--</span><sup>°C</sup></div>
+          <div id="kondisi" class="kondisi">--</div>
+        </div>
+      </div>
+      <div class="detail">
+        <div><span>Terasa</span><b id="terasa">--</b></div>
+        <div><span>Kelembapan</span><b id="lembap">--</b></div>
+        <div><span>Angin</span><b id="angin">--</b></div>
+        <div><span>Hujan</span><b id="curah">--</b></div>
+      </div>
+    </section>
+
+    <!-- Grafik 24 jam -->
+    <section class="kartu grafik">
+      <div class="kepala-kartu">
+        <div class="label">24 jam ke depan</div>
+        <div class="tab" id="tabGrafik">
+          <button data-jenis="suhu" class="aktif">Suhu</button>
+          <button data-jenis="hujan">Peluang hujan</button>
+          <button data-jenis="angin">Angin</button>
+        </div>
+      </div>
+      <div class="wadah-grafik"><canvas id="grafikJam"></canvas></div>
+    </section>
+
+    <!-- Prakiraan 7 hari -->
+    <section class="kartu harian">
+      <div class="label">7 hari</div>
+      <ul id="daftarHari"></ul>
+    </section>
+
+    <!-- Peta gempa -->
+    <section class="kartu peta">
+      <div class="kepala-kartu">
+        <div class="label">Gempa terkini M 5+ (BMKG)</div>
+        <div class="legenda">
+          <span><i class="titik k"></i>&lt; 5.5</span>
+          <span><i class="titik s"></i>5.5–6.4</span>
+          <span><i class="titik b"></i>≥ 6.5</span>
+        </div>
+      </div>
+      <div id="peta"></div>
+    </section>
+
+    <!-- Gempa terbaru -->
+    <section class="kartu gempa-baru">
+      <div class="label">Gempa terbaru <span class="langsung">LANGSUNG</span></div>
+      <div class="magnitudo">
+        <div class="cincin"><span id="gMag">-</span><small>M</small></div>
+        <div>
+          <h3 id="gWilayah">Memuat…</h3>
+          <p id="gWaktu"></p>
+        </div>
+      </div>
+      <div class="detail">
+        <div><span>Kedalaman</span><b id="gDalam">--</b></div>
+        <div><span>Koordinat</span><b id="gKoord">--</b></div>
+        <div><span>Jarak dari kotamu</span><b id="gJarak">--</b></div>
+      </div>
+      <p class="potensi" id="gPotensi"></p>
+      <p class="dirasakan" id="gRasa"></p>
+      <button class="tombol-peta" id="lihatShakemap">Lihat peta guncangan</button>
+    </section>
+
+    <!-- Daftar gempa -->
+    <section class="kartu daftar-gempa">
+      <div class="label">15 gempa terakhir</div>
+      <ul id="daftarGempa"></ul>
+    </section>
+  </main>
+
+  <footer>
+    Sumber data: <a href="https://data.bmkg.go.id" target="_blank">BMKG</a> dan
+    <a href="https://open-meteo.com" target="_blank">Open-Meteo</a>.
+    Diperbarui otomatis tiap 5 menit · <span id="terakhir">-</span>
+  </footer>
+
+  <!-- Jendela peta guncangan -->
+  <div class="modal" id="modal">
+    <div class="isi-modal">
+      <button class="tutup" id="tutupModal" aria-label="Tutup">×</button>
+      <img id="gambarShake" alt="Peta guncangan BMKG">
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Pemilih desain: tombol [ dan ] di keyboard juga bisa -->
+  <nav class="pemilih-tema" aria-label="Pilih desain">
+    <button type="button" id="temaSebelum" aria-label="Desain sebelumnya">‹</button>
+    <select id="pilihTema" aria-label="Desain"></select>
+    <button type="button" id="temaSesudah" aria-label="Desain berikutnya">›</button>
+    <a href="galeri.html">Galeri</a>
+    <span id="namaTema" aria-live="polite"></span>
+  </nav>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Langit & Bumi — 5 konsep</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { background: #f4f2ee; color: #1a1a1a; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 48px 24px; max-width: 1200px; margin: auto; }
+    h1 { font-size: 32px; letter-spacing: -.02em; }
+    p.pengantar { color: #555; margin: 6px 0 40px; }
+    a.konsep { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center; color: inherit; text-decoration: none; padding: 28px 0; border-top: 1px solid #d6d1c8; }
+    a.konsep img { width: 100%; display: block; border: 1px solid #d6d1c8; transition: transform .2s; }
+    a.konsep:hover img, a.konsep:focus-visible img { transform: translateY(-3px); }
+    a.konsep:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 6px; }
+    h2 { font-size: 26px; letter-spacing: -.01em; } h2 span { color: #999; font-weight: 400; }
+    a.konsep p { color: #444; margin-top: 8px; }
+    @media (max-width: 760px) { a.konsep { grid-template-columns: 1fr; gap: 14px; } }
+  </style>
+</head>
+<body>
+  <h1>Langit &amp; Bumi — 5 konsep</h1>
+  <p class="pengantar">Lima tata letak berbeda dengan data asli BMKG dan Open-Meteo. Klik untuk membuka.</p>
+  <a class="konsep" href="01-siaran-gempa.html"><img src="pratinjau/01-siaran-gempa.png" alt=""><div><h2><span>01</span> Siaran Gempa</h2><p>Layar peringatan gaya siaran TV: peta penuh, cincin jarak 100/200/300 km dari episentrum, magnitudo raksasa, daftar gempa berupa pita, diagram batang di bawah.</p></div></a>
+  <a class="konsep" href="02-jendela.html"><img src="pratinjau/02-jendela.png" alt=""><div><h2><span>02</span> Jendela</h2><p>Foto langit penuh layar yang berganti sesuai cuaca asli, suhu tipis raksasa, prakiraan sebagai baris teks dengan garis 24 jam. Peta gempa di bagian kedua.</p></div></a>
+  <a class="konsep" href="03-arsip-seismik.html"><img src="pratinjau/03-arsip-seismik.png" alt=""><div><h2><span>03</span> Arsip Seismik</h2><p>Poster jurnalisme data di kertas krem: tiap gempa di peta ditarik garis ke garis waktunya, cuaca sebagai boks koran.</p></div></a>
+  <a class="konsep" href="04-peta-penuh.html"><img src="pratinjau/04-peta-penuh.png" alt=""><div><h2><span>04</span> Peta Penuh</h2><p>Aplikasi peta kerja ala USGS: rel kiri berisi cuaca dan daftar gempa yang bisa diurut, peta memenuhi layar, ganti basemap gelap/terang/satelit.</p></div></a>
+  <a class="konsep" href="05-laporan-hari-ini.html"><img src="pratinjau/05-laporan-hari-ini.png" alt=""><div><h2><span>05</span> Laporan Hari Ini</h2><p>Buletin satu kolom: data diubah jadi kalimat besar, warna latar mengikuti cuaca, dibaca dari atas ke bawah.</p></div></a>
+</body>
+</html>

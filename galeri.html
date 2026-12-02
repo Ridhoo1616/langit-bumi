@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeri 20 Desain — Langit & Bumi</title>
+  <script src="tema.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { background: #0d1117; color: #f0f3f8; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px 24px; }
+    h1 { font-size: 26px; } p { color: #9aa4b2; margin: 4px 0 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px; }
+    a.kartu { display: block; color: inherit; text-decoration: none; border: 1px solid #30363d; border-radius: 14px; overflow: hidden; background: #161b22; transition: transform .2s, border-color .2s; }
+    a.kartu:hover, a.kartu:focus-visible { transform: translateY(-4px); border-color: #58a6ff; outline: none; }
+    .bingkai { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #000; }
+    .bingkai img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .bingkai iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+    .ket { padding: 12px 14px; display: flex; justify-content: space-between; }
+    .ket span { color: #9aa4b2; }
+  </style>
+</head>
+<body>
+  <h1>Langit &amp; Bumi — 20 desain</h1>
+  <p>Klik salah satu untuk membuka dashboard dengan desain itu. Di dashboard, tombol [ dan ] berpindah desain.</p>
+  <div class="grid" id="grid"></div>
+  <script>
+    const grid = document.getElementById("grid");
+    grid.innerHTML = DAFTAR_TEMA.map((t) => `
+      <a class="kartu" href="tema-lama.html?tema=${t.id}">
+        <div class="bingkai"><img src="pratinjau/${t.id}.png" alt="Pratinjau desain ${t.nama}" loading="lazy"
+          onerror="this.outerHTML='<iframe src=tema-lama.html?tema=${t.id}&bersih loading=lazy title=${t.slug}></iframe>'"></div>
+        <div class="ket"><b>${t.id} · ${t.nama}</b><span>Buka →</span></div>
+      </a>`).join("");
+    // Skala iframe cadangan agar pas di kartu
+    const skala = () => document.querySelectorAll(".bingkai iframe").forEach((f) => {
+      f.style.transform = `scale(${f.parentElement.clientWidth / 1440})`;
+    });
+    new MutationObserver(skala).observe(grid, { subtree: true, childList: true });
+    addEventListener("resize", skala);
+  </script>
+</body>
+</html>

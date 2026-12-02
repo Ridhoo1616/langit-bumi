@@ -1,0 +1,20 @@
+/* Pemilih desain: sama di semua tema, tidak ikut ditata tema */
+.pemilih-tema {
+  position: fixed; right: 16px; bottom: 16px; z-index: 5000;
+  display: flex; align-items: center; gap: 6px; padding: 6px;
+  background: #0d1117; color: #f0f3f8; border: 1px solid #30363d; border-radius: 14px;
+  font: 500 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 8px 30px rgba(0,0,0,.45);
+}
+.pemilih-tema button, .pemilih-tema select {
+  all: unset; box-sizing: border-box; cursor: pointer; height: 36px;
+  border-radius: 10px; background: #21262d; color: #f0f3f8;
+}
+.pemilih-tema button { width: 36px; text-align: center; font-size: 16px; }
+.pemilih-tema select { padding: 0 12px; min-width: 170px; }
+.pemilih-tema button:hover, .pemilih-tema select:hover { background: #30363d; }
+.pemilih-tema button:focus-visible, .pemilih-tema select:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+.pemilih-tema a { color: #58a6ff; padding: 0 8px; text-decoration: none; }
+.pemilih-tema #namaTema { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+body.tanpa-pemilih .pemilih-tema { display: none; }
+@media (max-width: 600px) { .pemilih-tema select { min-width: 0; width: 130px; } .pemilih-tema a { display: none; } }

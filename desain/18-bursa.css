@@ -1,0 +1,298 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap");
+/* ===== Tema 18 — Bursa Amber =====
+   Terminal data finansial: layar hitam, teks amber + putih, hijau/merah untuk naik/turun.
+   Semua kartu dirapatkan menjadi satu tabel besar: celah grid 1px memperlihatkan
+   warna latar sebagai garis antarsel, tanpa sudut membulat, padding kecil.
+   Header berupa baris ticker (kode fungsi, jam besar, pita berjalan).
+   Grafik: garis tipis bersudut tanpa isi. Tiga kolom rapat. */
+
+:root {
+  --latar: #000;
+  --sel: #050505;
+  --garis: #3a2c00;
+  --teks: #f2f2f2;
+  --amber: #ffb000;
+  --redup: #b38a3a;
+  --naik: #2bd96b;
+  --turun: #ff4b4b;
+  --biru: #4fc3ff;
+
+  /* Kontrak untuk script.js */
+  --grafik-suhu: #ffb000;
+  --grafik-hujan: #4fc3ff;
+  --grafik-angin: #2bd96b;
+  --grafik-teks: #b38a3a;
+  --grafik-garis: rgba(255, 176, 0, .12);
+  --grafik-tooltip: #000;
+  --grafik-tooltip-teks: #ffb000;
+  --grafik-tebal: 1.5;
+  --grafik-lengkung: 0;
+  --grafik-isi: 0;
+  --grafik-tangga: 0;
+  --font-angka: "IBM Plex Mono";
+  --langit-aktif: 0;
+  --langit-hujan: rgba(255, 176, 0, 0.2);
+  --langit-bintang: 255,176,0;
+  --langit-debu: 255,176,0;
+  --langit-awan: 120,90,30;
+  --langit-sinar: 255,176,0;
+  --langit-kilat: 255,220,150;
+  --gempa-kecil: #ffb000;
+  --gempa-sedang: #ff7a1a;
+  --gempa-besar: #ff3b3b;
+  --kota: #4fc3ff;
+  --peta: gelap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--biru); outline-offset: 1px; }
+button, [role="button"], .saran li { cursor: pointer; }
+
+body {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 13px; line-height: 1.4;
+  background: var(--latar);
+  color: var(--teks);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+#langit { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+/* ---------- Header: baris ticker ---------- */
+.atas {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch;
+  border-bottom: 1px solid var(--amber); background: #000;
+}
+.merek { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-right: 1px solid var(--garis); }
+.merek h1 { font-size: 14px; font-weight: 700; color: #000; background: var(--amber); padding: 1px 6px; text-transform: uppercase; letter-spacing: .5px; }
+.merek p { color: var(--redup); font-size: 11px; text-transform: uppercase; }
+.logo { display: none; }
+
+.cari { position: relative; display: flex; align-items: stretch; padding: 6px 10px; gap: 0; }
+.cari::before { content: "KOTA>"; display: flex; align-items: center; padding: 0 8px; color: #000; background: var(--amber); font-weight: 700; font-size: 12px; }
+.cari input {
+  flex: 1; min-width: 0; max-width: 420px; padding: 5px 8px; border: 1px solid var(--amber); border-left: none;
+  background: #000; color: var(--amber); font: inherit; outline: none; text-transform: uppercase;
+}
+.cari input::placeholder { color: #8a6a2a; }
+.cari input:focus { background: #140d00; }
+.cari button {
+  padding: 0 10px; border: 1px solid var(--amber); border-left: none; background: #000; color: var(--amber);
+  font: inherit; font-weight: 700; text-transform: uppercase; transition: background .15s, color .15s;
+}
+.cari button:hover { background: var(--amber); color: #000; }
+#tombolLokasi { display: grid; place-items: center; }
+#tombolLokasi svg { width: 16px; height: 16px; }
+
+.saran {
+  position: absolute; top: 100%; left: 10px; right: 10px; list-style: none; z-index: 1000;
+  background: #000; border: 1px solid var(--amber); display: none;
+}
+.saran.tampil { display: block; }
+.saran li { padding: 4px 8px; border-bottom: 1px solid var(--garis); }
+.saran li small { color: var(--redup); }
+.saran li:hover { background: var(--amber); color: #000; }
+.saran li:hover small { color: #000; }
+
+.jam {
+  display: flex; align-items: center; padding: 0 14px; font-size: 20px; font-weight: 700;
+  font-variant-numeric: tabular-nums; color: #000; background: var(--amber);
+}
+.jam::before { content: "WIB "; font-size: 11px; margin-right: 6px; font-weight: 600; display: none; }
+
+/* Pita berjalan di bawah header */
+.atas::after {
+  grid-column: 1 / -1; overflow: hidden; white-space: nowrap;
+  padding: 3px 0; border-top: 1px solid var(--garis); font-size: 11px; color: var(--redup); background: #0a0700;
+  content: "BMKG ▲ AUTOGEMPA  ·  OPEN-METEO ▲ FORECAST 7H  ·  SUHU ▲ 2M  ·  HUJAN ▼ PROB  ·  ANGIN ▲ 10M  ·  M5+ ▲ GEMPATERKINI  ·  SEGAR 300 DTK  ·  BMKG ▲ AUTOGEMPA  ·  OPEN-METEO ▲ FORECAST 7H  ·  SUHU ▲ 2M  ·  HUJAN ▼ PROB  ·  ANGIN ▲ 10M  ·  M5+ ▲ GEMPATERKINI  ·  SEGAR 300 DTK";
+  animation: pita 40s linear infinite;
+}
+@keyframes pita { from { text-indent: 0; } to { text-indent: -900px; } }
+
+/* ---------- Grid rapat: celah 1px = garis tabel ---------- */
+.grid {
+  display: grid; gap: 1px; padding: 0; margin: 8px; background: var(--garis); border: 1px solid var(--garis);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.1fr);
+  grid-template-areas:
+    "sekarang grafik gempa"
+    "harian   peta   daftar";
+}
+.sekarang     { grid-area: sekarang; }
+.grafik       { grid-area: grafik; }
+.gempa-baru   { grid-area: gempa; }
+.harian       { grid-area: harian; }
+.peta         { grid-area: peta; }
+.daftar-gempa { grid-area: daftar; }
+
+.kartu { background: var(--sel); padding: 8px 10px; min-width: 0; transition: background .2s; }
+.kartu:hover { background: #0b0800; }
+
+.label {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--amber); padding-bottom: 4px; margin-bottom: 6px; border-bottom: 1px solid var(--garis);
+}
+.label::before { content: "▌"; color: var(--amber); }
+.kepala-kartu { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--garis); padding-bottom: 4px; }
+.kepala-kartu .label { margin: 0; padding: 0; border: none; }
+
+/* ---------- Cuaca sekarang ---------- */
+.sekarang h2 { font-size: 15px; font-weight: 700; text-transform: uppercase; color: var(--teks); }
+.suhu-baris { display: flex; align-items: center; gap: 10px; margin: 6px 0 8px; }
+.suhu { font-size: 44px; font-weight: 600; line-height: 1; color: var(--amber); font-variant-numeric: tabular-nums; }
+.suhu sup { font-size: 14px; color: var(--redup); }
+.kondisi { color: var(--teks); font-size: 12px; text-transform: uppercase; margin-top: 2px; }
+.kondisi::before { content: "KOND: "; color: var(--redup); }
+
+/* Detail sebagai tabel dua kolom */
+.detail { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--garis); }
+.detail div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid #1c1500; }
+.detail span { font-size: 11px; color: var(--redup); text-transform: uppercase; }
+.detail b { font-size: 13px; font-weight: 600; color: var(--teks); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Ikon cuaca diganti kode status satu huruf */
+.ikon-cuaca {
+  width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center;
+  border: 1px solid var(--amber); color: var(--amber); font-weight: 700; font-size: 13px;
+}
+.ikon-cuaca > * { display: none; }
+.ikon-cuaca::after { content: "CRH"; }
+.ikon-cuaca:has(.awan)::after { content: "AWN"; }
+.ikon-cuaca:has(.tetes)::after { content: "HJN"; color: var(--biru); }
+.ikon-cuaca:has(.petir)::after { content: "PTR"; color: var(--turun); }
+.ikon-cuaca:has(.bulan):not(:has(.awan))::after { content: "MLM"; }
+
+/* ---------- Grafik ---------- */
+.tab { display: flex; }
+.tab button {
+  border: 1px solid var(--garis); margin-left: -1px; background: #000; color: var(--redup);
+  padding: 1px 8px; font: inherit; font-size: 11px; text-transform: uppercase; transition: color .15s, background .15s;
+}
+.tab button:hover { color: var(--amber); }
+.tab button.aktif { background: var(--amber); color: #000; font-weight: 700; border-color: var(--amber); }
+.wadah-grafik { position: relative; height: 190px; }
+
+/* ---------- Harian: tabel ---------- */
+#daftarHari { list-style: none; }
+#daftarHari li {
+  display: grid; grid-template-columns: 62px 20px 34px minmax(0, 1fr) 70px; align-items: center; gap: 6px;
+  padding: 7px 0; border-bottom: 1px solid #1c1500; font-size: 12px; font-variant-numeric: tabular-nums;
+}
+#daftarHari li:nth-child(odd) { background: #0a0700; }
+.hari-nama { text-transform: uppercase; color: var(--teks); }
+.hari-ikon { color: var(--amber); display: grid; place-items: center; }
+.hari-ikon[data-ikon="gerimis"], .hari-ikon[data-ikon="hujan"] { color: var(--biru); }
+.hari-ikon[data-ikon="petir"] { color: var(--turun); }
+.ikon { width: 15px; height: 15px; }
+.hari-hujan { font-size: 11px; color: var(--biru); }
+.batang-suhu { height: 4px; background: #1c1500; position: relative; }
+.batang-suhu i { position: absolute; top: 0; bottom: 0; background: var(--amber); }
+.rentang { text-align: right; color: var(--redup); }
+.rentang b { color: var(--naik); font-weight: 600; }
+
+/* ---------- Peta ---------- */
+.peta { display: flex; flex-direction: column; }
+#peta { flex: 1; min-height: 420px; border: 1px solid var(--garis); }
+.leaflet-container { background: #000; font-family: "IBM Plex Mono", monospace; }
+.legenda { display: flex; gap: 10px; font-size: 11px; color: var(--redup); }
+.titik { display: inline-block; width: 8px; height: 8px; margin-right: 4px; vertical-align: 0; }
+.titik.k { background: var(--gempa-kecil); } .titik.s { background: var(--gempa-sedang); } .titik.b { background: var(--gempa-besar); }
+
+.penanda-gempa { position: relative; }
+.penanda-gempa .inti { position: absolute; inset: 20%; background: var(--warna); outline: 1px solid #000; }
+.penanda-gempa .gelombang { position: absolute; inset: 0; border: 1px solid var(--warna); animation: kotak 2s steps(4) infinite; }
+.penanda-gempa .gelombang.dua { display: none; }
+@keyframes kotak { from { transform: scale(1); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #000; color: var(--teks); border: 1px solid var(--amber); box-shadow: none; }
+.leaflet-popup-content { font-family: "IBM Plex Mono", monospace; font-size: 12px; margin: 8px 10px; }
+.leaflet-popup-content b { color: var(--amber); }
+.leaflet-bar a { background: #000; color: var(--amber); border-color: var(--garis); }
+.leaflet-bar a:hover { background: var(--amber); color: #000; }
+
+/* ---------- Gempa terbaru ---------- */
+.langsung { margin-left: auto; color: #000; background: var(--turun); padding: 0 5px; font-size: 10px; }
+.langsung::before { content: "■ "; animation: kedip 1s steps(2) infinite; }
+@keyframes kedip { 50% { opacity: .35; } }
+.magnitudo { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+.cincin {
+  flex-shrink: 0; min-width: 76px; padding: 4px 6px; text-align: center;
+  border: 1px solid var(--warna, var(--amber)); color: var(--warna, var(--amber));
+  font-variant-numeric: tabular-nums;
+}
+.cincin span { font-size: 30px; font-weight: 700; line-height: 1; }
+.cincin small { font-size: 11px; margin-left: 2px; }
+.cincin[data-tingkat="besar"] { background: var(--warna); color: #000; }
+.magnitudo h3 { font-size: 12px; font-weight: 600; line-height: 1.35; text-transform: uppercase; color: var(--teks); }
+.magnitudo p { color: var(--redup); font-size: 11px; margin-top: 2px; }
+.potensi { margin-top: 6px; padding: 3px 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; border: 1px solid; }
+.potensi.aman { color: var(--naik); }
+.potensi.aman::before { content: "▲ "; }
+.potensi.awas { color: var(--turun); }
+.potensi.awas::before { content: "▼ "; }
+.dirasakan { color: var(--redup); font-size: 11px; margin-top: 4px; }
+.tombol-peta {
+  margin-top: 6px; width: 100%; padding: 4px; border: 1px solid var(--amber); background: #000; color: var(--amber);
+  font: inherit; font-size: 12px; font-weight: 700; text-transform: uppercase; transition: background .15s, color .15s;
+}
+.tombol-peta::after { content: " <GO>"; }
+.tombol-peta:hover { background: var(--amber); color: #000; }
+
+/* ---------- Daftar gempa: tabel bergulir ---------- */
+.daftar-gempa { display: flex; flex-direction: column; }
+#daftarGempa { list-style: none; flex: 1; max-height: 440px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--redup) #000; }
+#daftarGempa li {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: center;
+  padding: 3px 4px; border-bottom: 1px solid #1c1500; transition: background .15s;
+}
+#daftarGempa li:hover { background: #1c1500; }
+.mag-kecil { font-weight: 700; font-size: 14px; color: var(--warna); text-align: right; font-variant-numeric: tabular-nums; }
+.mag-kecil.besar { background: var(--warna); color: #000; padding: 0 3px; }
+#daftarGempa .info { font-size: 11px; line-height: 1.3; min-width: 0; }
+#daftarGempa .info b { display: block; font-weight: 500; color: var(--teks); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+#daftarGempa .info span { color: var(--redup); }
+
+/* ---------- Lain-lain ---------- */
+footer { margin: 0 8px 16px; padding: 4px 8px; border: 1px solid var(--garis); border-top: none; color: var(--redup); font-size: 11px; text-transform: uppercase; }
+footer a { color: var(--amber); }
+
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+.modal.tampil { display: flex; }
+.isi-modal { position: relative; max-width: 720px; width: 100%; border: 1px solid var(--amber); padding: 26px 6px 6px; background: #000; }
+.isi-modal::before { content: "SHAKEMAP <GO>"; position: absolute; top: 5px; left: 8px; color: var(--amber); font-size: 12px; font-weight: 700; }
+.isi-modal img { display: block; width: 100%; background: #fff; }
+.tutup { position: absolute; top: 0; right: 0; width: 28px; height: 24px; border: none; background: var(--amber); color: #000; font-size: 18px; font-weight: 700; }
+.tutup:hover { background: var(--turun); }
+
+.toast {
+  position: fixed; bottom: 16px; left: 50%; transform: translate(-50%, 100px);
+  background: #000; color: var(--amber); border: 1px solid var(--amber); padding: 6px 12px; font-size: 12px; text-transform: uppercase;
+  transition: transform .2s steps(3); z-index: 3000;
+}
+.toast.tampil { transform: translate(-50%, 0); }
+
+.kerangka { color: transparent !important; background: repeating-linear-gradient(90deg, #1c1500 0 6px, transparent 6px 8px); animation: kedip 1s steps(2) infinite; }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "sekarang gempa" "grafik grafik" "harian daftar" "peta peta";
+  }
+}
+@media (max-width: 700px) {
+  .atas { grid-template-columns: minmax(0, 1fr) auto; }
+  .cari { grid-column: 1 / -1; grid-row: 2; padding: 6px 16px; border-top: 1px solid var(--garis); }
+  .merek { padding: 6px 16px; border: none; }
+  .merek p { display: none; }
+  .jam { font-size: 16px; padding: 0 10px; }
+  .grid { margin: 8px 16px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "sekarang" "grafik" "gempa" "harian" "peta" "daftar"; }
+  footer { margin: 0 16px 16px; }
+  .wadah-grafik { height: 200px; }
+  #daftarGempa { max-height: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

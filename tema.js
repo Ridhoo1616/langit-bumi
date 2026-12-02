@@ -1,0 +1,23 @@
+// Daftar 20 desain. File CSS: desain/<id>-<slug>.css
+window.DAFTAR_TEMA = [
+  { id: "01", slug: "kaca-malam",  nama: "Kaca Malam" },
+  { id: "02", slug: "siang-swiss", nama: "Siang Swiss" },
+  { id: "03", slug: "bento",       nama: "Bento" },
+  { id: "04", slug: "brutal",      nama: "Neo-Brutal" },
+  { id: "05", slug: "terminal-noc", nama: "Terminal NOC" },
+  { id: "06", slug: "koran",       nama: "Koran Pagi" },
+  { id: "07", slug: "aurora",      nama: "Aurora" },
+  { id: "08", slug: "neumorf",     nama: "Neumorfis" },
+  { id: "09", slug: "material",    nama: "Material Tonal" },
+  { id: "10", slug: "cyberpunk",   nama: "Cyberpunk" },
+  { id: "11", slug: "cetak-biru",  nama: "Cetak Biru" },
+  { id: "12", slug: "hud",         nama: "HUD Misi" },
+  { id: "13", slug: "batik",       nama: "Batik Nusantara" },
+  { id: "14", slug: "piksel",      nama: "Piksel 8-bit" },
+  { id: "15", slug: "langit-lembut", nama: "Langit Lembut" },
+  { id: "16", slug: "kontras",     nama: "Kontras Tinggi" },
+  { id: "17", slug: "clay",        nama: "Clay" },
+  { id: "18", slug: "bursa",       nama: "Bursa Amber" },
+  { id: "19", slug: "instrumen",   nama: "Panel Instrumen" },
+  { id: "20", slug: "synthwave",   nama: "Synthwave" },
+];

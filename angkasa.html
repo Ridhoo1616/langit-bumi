@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Angkasa — Langit &amp; Bumi</title>
+  <meta name="description" content="Tata surya interaktif dengan posisi planet hari ini, bintang terang, lubang cacing, dan lubang hitam.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="angkasa.css">
+  <!-- Three.js dari CDN lewat import map (dipakai angkasa.js dengan import dinamis) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="ruang" aria-label="Pemandangan 3D tata surya. Seret untuk memutar, cubit atau gulir untuk mendekat, ketuk benda langit untuk membaca keterangannya."></canvas>
+
+  <!-- Label nama benda langit, diposisikan oleh JS -->
+  <div id="label" aria-hidden="true"></div>
+
+  <!-- Kilat saat menembus lubang cacing -->
+  <div class="kilat" aria-hidden="true"></div>
+
+  <header class="atas">
+    <a class="merek" href="index.html">Langit &amp; Bumi</a>
+    <nav class="nav" aria-label="Bagian situs">
+      <a href="index.html">Cuaca &amp; gempa</a>
+      <a href="angkasa.html" aria-current="page">Angkasa</a>
+    </nav>
+    <p class="lokasi-ruang" id="lokasiRuang">Tata Surya</p>
+  </header>
+
+  <!-- Rel kiri: daftar benda langit sebagai teks -->
+  <nav class="rel" id="rel" aria-label="Benda langit">
+    <div class="kelompok" data-ruang="tatasurya">
+      <h2>Tata Surya</h2>
+      <ul id="daftarPlanet"></ul>
+      <h2>Bintang terang</h2>
+      <ul id="daftarBintang"></ul>
+      <h2>Lebih jauh</h2>
+      <ul>
+        <li><button type="button" data-benda="lubangcacing">Lubang cacing</button></li>
+      </ul>
+    </div>
+    <div class="kelompok" data-ruang="lubanghitam" hidden>
+      <h2>Di seberang lubang cacing</h2>
+      <ul>
+        <li><button type="button" data-benda="lubanghitam">Lubang hitam</button></li>
+        <li><button type="button" data-benda="galaksi">Galaksi spiral</button></li>
+        <li><button type="button" data-benda="nebula">Nebula</button></li>
+        <li><button type="button" data-benda="pulang" class="pulang">Kembali ke Tata Surya</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Keterangan benda terpilih: tipografi besar langsung di atas angkasa -->
+  <section class="info" id="info" aria-live="polite">
+    <p class="info-jenis" id="infoJenis">Posisi planet hari ini</p>
+    <h1 class="info-nama" id="infoNama">Tata Surya</h1>
+    <dl class="info-data" id="infoData"></dl>
+    <p class="info-fakta" id="infoFakta">Seret untuk memutar, gulir atau cubit untuk mendekat. Ketuk planet, bintang, atau lubang cacing.</p>
+    <p class="info-aksi" id="infoAksi"></p>
+  </section>
+
+  <!-- Waktu simulasi -->
+  <section class="waktu" aria-label="Waktu simulasi">
+    <p class="tanggal"><span id="tanggal">--</span></p>
+    <div class="laju" id="laju" role="group" aria-label="Kecepatan waktu">
+      <button type="button" data-laju="0">Jeda</button>
+      <button type="button" data-laju="1" class="aktif" aria-pressed="true">1 hari/dtk</button>
+      <button type="button" data-laju="30">1 bulan/dtk</button>
+      <button type="button" data-laju="365">1 tahun/dtk</button>
+      <button type="button" id="hariIni">Hari ini</button>
+    </div>
+    <p class="catatan">Arah dan urutan posisi planet dihitung dari elemen orbit JPL. Jarak dan ukuran tidak berskala.</p>
+  </section>
+
+  <p class="memuat" id="memuat">Menyiapkan angkasa…</p>
+
+  <footer class="kredit">
+    Tekstur planet: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0).
+  </footer>
+
+  <script src="angkasa.js"></script>
+</body>
+</html>

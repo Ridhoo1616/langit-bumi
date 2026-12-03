@@ -24,6 +24,10 @@
 
     <header class="atas">
       <h1 class="merek">Langit &amp; Bumi</h1>
+      <nav class="nav-situs" aria-label="Bagian situs">
+        <a href="index.html" aria-current="page">Cuaca &amp; gempa</a>
+        <a href="angkasa.html">Angkasa</a>
+      </nav>
       <form id="formCari" class="cari" autocomplete="off" role="search">
         <label for="inputKota" class="sr-only">Cari kota</label>
         <input id="inputKota" type="search" placeholder="Cari kota lain">
@@ -122,6 +126,12 @@
       </div>
       <ul id="daftarGempa" aria-label="15 gempa terakhir" data-lenis-prevent></ul>
     </div>
+
+    <a class="ke-angkasa" href="angkasa.html">
+      <span class="ke-angkasa-kecil">Di atas langit</span>
+      <span class="ke-angkasa-besar">Naik ke angkasa</span>
+      <span class="ke-angkasa-kecil">Tata surya hari ini, bintang terang, lubang cacing</span>
+    </a>
 
     <footer class="kaki">
       Data cuaca dari <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>,

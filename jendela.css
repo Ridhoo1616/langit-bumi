@@ -459,3 +459,31 @@ button, .ke-peta, #daftarGempa li { -webkit-tap-highlight-color: transparent; }
 .kejut i:nth-child(2) { animation-delay: .25s; }
 .kejut i:nth-child(3) { animation-delay: .5s; }
 @keyframes kejut { 0% { transform: scale(.3); opacity: .95; } 100% { transform: scale(9); opacity: 0; } }
+
+/* ---------- Tautan ke halaman Angkasa ---------- */
+.nav-situs { display: flex; gap: 2px; margin-left: 12px; }
+.nav-situs a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px;
+  font-size: 14px; color: var(--redup); text-decoration: underline transparent;
+  text-underline-offset: 6px; text-decoration-thickness: 1px; transition: color .2s;
+}
+.nav-situs a:hover { color: var(--teks); }
+.nav-situs a[aria-current="page"] { color: var(--teks); text-decoration-color: currentColor; }
+
+.ke-angkasa {
+  display: block; margin-top: 96px; padding: 64px 0 24px; text-decoration: none;
+  border-top: 1px solid var(--garis-gelap);
+}
+.ke-angkasa-kecil { display: block; font-size: 15px; color: var(--redup); }
+.ke-angkasa-besar {
+  display: block; margin: 6px 0 10px;
+  font-size: clamp(56px, 9vw, 132px); font-weight: 200; line-height: .95; letter-spacing: -.04em;
+  transition: letter-spacing .5s cubic-bezier(.2,.7,.2,1), color .3s;
+}
+.ke-angkasa:hover .ke-angkasa-besar, .ke-angkasa:focus-visible .ke-angkasa-besar { letter-spacing: -.02em; color: #c8b6ff; }
+.ke-angkasa-besar::after { content: " →"; font-weight: 200; }
+@media (max-width: 820px) {
+  .nav-situs { order: 2; margin-left: 0; }
+  .ke-angkasa { margin-top: 56px; padding-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .ke-angkasa-besar { transition: none; } }

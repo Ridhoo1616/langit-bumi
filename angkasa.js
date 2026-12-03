@@ -1145,7 +1145,9 @@
     // lalu kamera terbang lurus dari posisi sekarang ke benda tujuan.
     const sec = q(a.getAttribute("href"));
     const i = +a.dataset.ke;
-    const y = sec.offsetTop + 2;
+    // posisi mutlak di halaman (offsetTop relatif ke <main>, meleset di HP).
+    // Di HP berhenti tepat saat bab aktif, agar benda langit terlihat di atas judul.
+    const y = sec.getBoundingClientRect().top + scrollY + (HP ? 4 - innerHeight * 0.5 : 2);
     if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
     else scrollTo(0, y);
     aktifkanBab(i);

@@ -1141,9 +1141,16 @@
     const a = e.target.closest("a[data-ke]");
     if (!a) return;
     e.preventDefault();
+    // Lompat langsung ke bab tujuan (tanpa melewati bab di antaranya),
+    // lalu kamera terbang lurus dari posisi sekarang ke benda tujuan.
     const sec = q(a.getAttribute("href"));
-    if (lenis) lenis.scrollTo(sec, { offset: 2, duration: 2.2 });
-    else sec.scrollIntoView({ behavior: GERAK ? "smooth" : "auto" });
+    const i = +a.dataset.ke;
+    const y = sec.offsetTop + 2;
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+    else scrollTo(0, y);
+    aktifkanBab(i);
+    progresBab = 0;
+    if (window.ScrollTrigger) ScrollTrigger.update();
   });
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   scrollTo(0, 0);

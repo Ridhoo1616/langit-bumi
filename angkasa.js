@@ -10,6 +10,8 @@
   const GERAK = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const HP = matchMedia("(max-width: 820px)").matches;
   const q = (s) => document.querySelector(s);
+  let mode = "cerita";   // "cerita" (digulir) atau "bebas" (jelajah sendiri)
+  let lenis = null;      // gulir halus, disiapkan di bagian mode cerita
 
   const THREE = await import("three");
   const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
@@ -265,6 +267,7 @@
     const label = document.createElement("span");
     label.className = "lbl " + kelasLabel;
     label.textContent = data.nama;
+    label.dataset.benda = id;
     wadahLabel.appendChild(label);
     sasaran.userData.id = id;
     bisaDiklik.push(sasaran);
@@ -629,6 +632,7 @@
     kamera.aspect = kameraTerowongan.aspect = w / h;
     kamera.updateProjectionMatrix();
     kameraTerowongan.updateProjectionMatrix();
+    if (typeof aturPandang === "function") aturPandang();
   }
   addEventListener("resize", ukur);
   ukur();
@@ -667,8 +671,9 @@
   q("#daftarBintang").innerHTML = BINTANG.map((b) => `<li><button type="button" data-benda="${b.id}">${b.nama}</button></li>`).join("");
 
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-benda], [data-aksi]");
+    const t = e.target.closest("[data-benda], [data-aksi], [data-mode]");
     if (!t) return;
+    if (t.dataset.mode) return aturMode(t.dataset.mode);
     const id = t.dataset.benda || "";
     const aksi = t.dataset.aksi || (id === "pulang" && t.closest(".rel") ? "pulang" : "");
     if (aksi === "masuk") return berangkat("lubanghitam");
@@ -790,7 +795,7 @@
     } else if (p.fase === "keluar") {
       const k = halus(Math.min(p.t / 1.4, 1));
       kamera.position.lerp(p.akhirPos, k * 0.25);
-      if (p.t >= 1.4) { kamera.position.copy(p.akhirPos); perjalanan = null; kendali.enabled = true; document.body.classList.remove("berjalan"); }
+      if (p.t >= 1.4) { kamera.position.copy(p.akhirPos); perjalanan = null; kendali.enabled = mode === "bebas"; document.body.classList.remove("berjalan"); if (mode === "cerita" && lenis) lenis.start(); }
     }
   }
 
@@ -803,13 +808,26 @@
     penunjuk.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
     sinar.setFromCamera(penunjuk, kamera);
     const kena = sinar.intersectObjects(bisaDiklik.filter((o) => benda.get(o.userData.id)?.ruang === ruang), false)[0];
-    return kena ? kena.object.userData.id : null;
+    if (kena) return kena.object.userData.id;
+    // Tidak kena tepat: ambil benda terdekat di layar dalam radius toleransi
+    const batas = matchMedia("(pointer: coarse)").matches ? 46 : 32;
+    let terdekat = null, jarakMin = batas;
+    benda.forEach((b, id) => {
+      if (b.ruang !== ruang) return;
+      b.obj.getWorldPosition(v).project(kamera);
+      if (v.z >= 1) return;
+      const d = Math.hypot((v.x * 0.5 + 0.5) * innerWidth - x, (-v.y * 0.5 + 0.5) * innerHeight - y);
+      if (d < jarakMin) { jarakMin = d; terdekat = id; }
+    });
+    return terdekat;
   }
+  let jedaSorot = false; // waktu berhenti saat kursor di atas benda
   let tekan = null;
   kanvas.addEventListener("pointerdown", (e) => { tekan = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   kanvas.addEventListener("pointerup", (e) => {
     // ketukan (bukan seretan) memilih benda
     if (!tekan || Math.hypot(e.clientX - tekan.x, e.clientY - tekan.y) > 6 || performance.now() - tekan.t > 500) return;
+    if (mode !== "bebas") return;
     const id = bendaDi(e.clientX, e.clientY);
     if (id) pilih(id);
   });
@@ -818,7 +836,8 @@
     if (e.pointerType !== "mouse" || jadwalSorot) return;
     jadwalSorot = true;
     requestAnimationFrame(() => {
-      const id = bendaDi(e.clientX, e.clientY);
+      const id = mode === "bebas" ? bendaDi(e.clientX, e.clientY) : null;
+      jedaSorot = !!id;
       document.body.classList.toggle("di-atas-benda", !!id);
       benda.forEach((b, k) => { b.label.style.color = k === id ? "#fff" : ""; });
       jadwalSorot = false;
@@ -898,7 +917,7 @@
     const w = innerWidth, h = innerHeight;
     if (!daftarLabel) daftarLabel = urutLabel();
     const terpakai = [];
-    const terpilihId = q(".rel button.aktif")?.dataset.benda;
+    const terpilihId = mode === "cerita" ? BAB[babAktif]?.fokus : q(".rel button.aktif")?.dataset.benda;
     // label terpilih selalu menang
     const urutan = terpilihId ? [...daftarLabel.filter(([k]) => k === terpilihId), ...daftarLabel.filter(([k]) => k !== terpilihId)] : daftarLabel;
     urutan.forEach(([id, b]) => {
@@ -927,7 +946,7 @@
   function putar(sekarang) {
     const dt = Math.min((sekarang - waktuLalu) / 1000, 0.05);
     waktuLalu = sekarang;
-    jdSim += laju * dt;
+    jdSim += (mode === "bebas" && jedaSorot ? 0 : laju) * dt;
     shaderLubangCacing.uniforms.waktu.value += dt;
     sudutPutar += dt;
 
@@ -935,6 +954,7 @@
     if (ruang === "lubanghitam") perbaruiSeberang(dt);
 
     if (perjalanan) langkahPerjalanan(dt);
+    else if (mode === "cerita") { periksaRuangCerita(); kameraCerita(dt); }
     else if (terbang) langkahTerbang(dt);
     else if (ikuti) {
       // ikuti planet yang bergerak di orbitnya
@@ -945,7 +965,8 @@
       posBendaSebelum.copy(kini);
     }
 
-    if (!perjalanan) kendali.update();
+    if (!perjalanan && mode === "bebas") kendali.update();
+    if ((sekarang | 0) % 1000 < 20) perbaruiAngkaHidup();
     perbaruiLabel();
 
     const teks = formatTanggal.format(tglDari(jdSim));
@@ -955,17 +976,189 @@
     requestAnimationFrame(putar);
   }
 
+
+  // =====================================================
+  //  MODE CERITA: bab ilmiah digulir, kamera mengikuti bab aktif
+  // =====================================================
+  const BAB = window.BAB_ANGKASA || [];
+  const ceritaEl = q("#cerita"), indeksEl = q("#indeks");
+  let babAktif = 0, progresBab = 0;
+  const LAJU_CERITA = 0.02;           // planet nyaris diam saat membaca
+  let lajuBebas = GERAK ? 1 : 0;
+  const targetCerita = new THREE.Vector3(), targetBaru = new THREE.Vector3(), kamTujuanCerita = new THREE.Vector3();
+  const nomor = (i) => String(i + 1).padStart(2, "0");
+
+  ceritaEl.innerHTML = BAB.map((b, i) => `
+    <section class="bab${b.ruang === "lubanghitam" ? " seberang" : ""}" id="bab-${b.id}" data-i="${i}" aria-labelledby="judul-${b.id}">
+      <div class="bab-teks">
+        <p class="bab-nomor">${nomor(i)} &nbsp;·&nbsp; ${b.jenis}</p>
+        <h2 class="bab-judul" id="judul-${b.id}">${b.judul}</h2>
+        <p class="bab-lead">${b.lead}</p>
+        ${b.data ? `<dl class="bab-data">${Object.entries(b.data).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
+        ${b.isi.map(([j, t]) => `<h3>${j}</h3><p>${t}</p>`).join("")}
+        ${b.aksi ? `<p class="bab-aksi"><a href="index.html">Kembali ke cuaca dan gempa di Bumi</a><button type="button" data-mode="bebas">Jelajah bebas</button></p>` : ""}
+      </div>
+    </section>`).join("");
+  indeksEl.innerHTML = `<ol>${BAB.map((b, i) => `<li><a href="#bab-${b.id}" data-ke="${i}"><span>${nomor(i)}</span> ${b.label}</a></li>`).join("")}</ol>`;
+
+  function perbaruiAngkaHidup() {
+    const f = bulanHariIni(jdSim);
+    const fase = q("#faseBulan");
+    if (fase) fase.textContent = `${f.nama}, ${Math.round(f.terang * 100)}% terang`;
+    const jh = q("#jarakHalley");
+    if (jh && halley.jarakSA) jh.textContent = `${halley.jarakSA.toFixed(1).replace(".", ",")} SA dari Matahari`;
+  }
+
+  function aktifkanBab(i) {
+    if (i === babAktif && indeksEl.querySelector("a.aktif")) return;
+    babAktif = i;
+    const b = BAB[i];
+    indeksEl.querySelectorAll("a").forEach((a) => {
+      const aktif = +a.dataset.ke === i;
+      a.classList.toggle("aktif", aktif);
+      if (aktif) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current");
+      if (aktif && HP) indeksEl.scrollTo({ left: a.offsetLeft - innerWidth / 2 + a.offsetWidth / 2, behavior: GERAK ? "smooth" : "auto" });
+    });
+    garisOrbit.forEach((g, k) => { g.material.opacity = k === b.fokus ? 0.45 : 0.1; });
+    benda.forEach((x, k) => x.label.classList.toggle("terpilih", k === b.fokus));
+  }
+
+  // Ke mana kamera melihat dan dari mana, untuk bab aktif
+  function kameraCerita(dt) {
+    const b = BAB[babAktif];
+    if (!b || b.ruang !== ruang) return;
+    const k = b.kamera || {};
+    let jarak, theta0 = 0.5;
+    if (b.fokus === "ringkasan") { targetBaru.set(0, 0, 0); jarak = HP ? 360 : 200; theta0 = 0.2; }
+    else if (b.fokus === "sabuk") {
+      const r = skalaJarak(2.75);
+      targetBaru.set(Math.cos(-2.4) * r, 0, Math.sin(-2.4) * r);
+      jarak = k.jarak || 34; theta0 = -2.4 + 2.3;
+    }
+    else if (b.fokus === "bintang") { targetBaru.set(0, 0, 0); jarak = k.jarak || 70; theta0 = 0; }
+    else {
+      const bd = benda.get(b.fokus);
+      posisiDunia(b.fokus, targetBaru);
+      const besar = ["lubanghitam", "galaksi", "nebula"].includes(b.fokus);
+      jarak = besar ? k.jarak : (k.jarak || 4.2) * bd.radius + 2.5;
+      // dari sisi yang tersinari Matahari, sedikit menyamping agar ada bayangan
+      theta0 = b.fokus === "matahari" ? 0.6
+        : besar ? Math.atan2(-targetBaru.z, -targetBaru.x) + (b.fokus === "lubanghitam" ? 1.57 : 0)
+        : Math.atan2(-targetBaru.z, -targetBaru.x) + 0.75;
+    }
+    if (HP) jarak *= 1.35;
+    const theta = theta0 + (progresBab - 0.5) * (k.sapuan || 1);
+    const phi = k.naik ?? 0.25;
+    kamTujuanCerita.set(Math.cos(theta) * Math.cos(phi), Math.sin(phi), Math.sin(theta) * Math.cos(phi)).multiplyScalar(jarak).add(targetBaru);
+    const a = GERAK ? 1 - Math.exp(-dt * 2.2) : 1;
+    const aT = GERAK ? 1 - Math.exp(-dt * 3.5) : 1;
+    kamera.position.lerp(kamTujuanCerita, a);
+    targetCerita.lerp(targetBaru, aT);
+    kamera.lookAt(targetCerita);
+    kendali.target.copy(targetCerita);
+  }
+
+  // Gulir melewati batas lubang cacing memicu perjalanan
+  function periksaRuangCerita() {
+    const b = BAB[babAktif];
+    if (b && b.ruang !== ruang && !perjalanan) {
+      if (lenis) lenis.stop();
+      targetCerita.copy(kendali.target);
+      berangkat(b.ruang);
+    }
+  }
+
+  // Pandangan digeser: objek di kanan (desktop) atau atas (HP) agar tidak tertutup teks
+  function aturPandang() {
+    const w = innerWidth, h = innerHeight;
+    if (mode === "cerita") {
+      if (HP) kamera.setViewOffset(w, h, 0, h * 0.2, w, h);
+      else kamera.setViewOffset(w, h, -w * 0.2, 0, w, h);
+    } else kamera.clearViewOffset();
+  }
+
+  function aturMode(m) {
+    if (m === mode) return;
+    mode = m;
+    document.body.classList.toggle("mode-cerita", m === "cerita");
+    document.body.classList.toggle("mode-bebas", m === "bebas");
+    const tombol = q("#tombolMode");
+    tombol.textContent = m === "cerita" ? "Jelajah bebas" : "Kembali ke cerita";
+    tombol.setAttribute("aria-pressed", m === "bebas" ? "true" : "false");
+    kendali.enabled = m === "bebas";
+    terbang = null; ikuti = null;
+    if (m === "bebas") {
+      laju = lajuBebas;
+      if (lenis) lenis.stop();
+      kendali.target.copy(targetCerita);
+      const f = BAB[babAktif]?.fokus;
+      tampilInfo(benda.has(f) && benda.get(f).ruang === ruang ? f : ruang === "tatasurya" ? "ringkasan" : "lubanghitam");
+    } else {
+      lajuBebas = laju;
+      laju = LAJU_CERITA;
+      if (lenis) lenis.start();
+    }
+    aturPandang();
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  }
+  q("#tombolMode").addEventListener("click", () => aturMode(mode === "cerita" ? "bebas" : "cerita"));
+
+  // Gulir halus + pemicu bab
+  if (window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    if (GERAK && window.Lenis) {
+      lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
+      window.lenisAngkasa = lenis; // dipakai juga untuk pengujian
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add((t) => lenis.raf(t * 1000));
+      gsap.ticker.lagSmoothing(0);
+    }
+    document.querySelectorAll(".bab").forEach((sec) => {
+      const i = +sec.dataset.i;
+      ScrollTrigger.create({
+        trigger: sec, start: "top 55%", end: "bottom 55%",
+        onToggle: (st) => { if (st.isActive) { aktifkanBab(i); progresBab = st.progress; } },
+        onUpdate: (st) => { if (babAktif === i) progresBab = st.progress; },
+      });
+      if (GERAK) {
+        gsap.from(sec.querySelectorAll(".bab-nomor, .bab-judul, .bab-lead, .bab-data"), {
+          y: 48, opacity: 0, duration: 1.1, ease: "power3.out", stagger: 0.09,
+          scrollTrigger: { trigger: sec, start: "top 78%" },
+        });
+        sec.querySelectorAll(".bab-teks > h3, .bab-teks > h3 + p, .bab-aksi").forEach((el) => gsap.from(el, {
+          y: 26, opacity: 0, duration: 0.8, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 90%" },
+        }));
+      }
+    });
+    // Garis kemajuan baca di indeks
+    ScrollTrigger.create({ start: 0, end: "max", onUpdate: (st) => indeksEl.style.setProperty("--kemajuan", st.progress.toFixed(4)) });
+  } else {
+    // Tanpa GSAP: pengamat potongan layar sederhana
+    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) aktifkanBab(+en.target.dataset.i); }), { rootMargin: "-45% 0px -45% 0px" });
+    document.querySelectorAll(".bab").forEach((sec) => io.observe(sec));
+  }
+  indeksEl.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-ke]");
+    if (!a) return;
+    e.preventDefault();
+    const sec = q(a.getAttribute("href"));
+    if (lenis) lenis.scrollTo(sec, { offset: 2, duration: 2.2 });
+    else sec.scrollIntoView({ behavior: GERAK ? "smooth" : "auto" });
+  });
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  scrollTo(0, 0);
+  laju = LAJU_CERITA;
+  aktifkanBab(0);
+  aturPandang();
+
   // Mulai
   aturRuang("tatasurya");
   const POS_AWAL = HP ? new THREE.Vector3(0, 150, 330) : new THREE.Vector3(0, 80, 175);
   kamera.position.copy(POS_AWAL);
   kendali.target.set(0, 0, 0);
   perbaruiTataSurya(0);
-  if (GERAK) {
-    // masuk pelan dari jauh
-    kamera.position.set(0, 260, 520);
-    terbang = { t: 0, lama: 2.4, awalPos: kamera.position.clone(), awalTarget: new THREE.Vector3(), gerakKamera: true, kamTujuan: POS_AWAL.clone(), tetap: new THREE.Vector3() };
-  }
+  if (GERAK) kamera.position.set(0, 320, 640); // masuk pelan dari jauh
+  document.fonts?.ready.then(() => window.ScrollTrigger && ScrollTrigger.refresh());
   requestAnimationFrame(putar);
   q("#memuat").classList.add("selesai");
 })().catch((err) => {

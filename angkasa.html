@@ -19,7 +19,7 @@
     }
   </script>
 </head>
-<body>
+<body class="mode-cerita">
   <canvas id="ruang" aria-label="Pemandangan 3D tata surya. Seret untuk memutar, cubit atau gulir untuk mendekat, ketuk benda langit untuk membaca keterangannya."></canvas>
 
   <!-- Label nama benda langit, diposisikan oleh JS -->
@@ -35,7 +35,12 @@
       <a href="angkasa.html" aria-current="page">Angkasa</a>
     </nav>
     <p class="lokasi-ruang" id="lokasiRuang">Tata Surya</p>
+    <button type="button" class="tombol-mode" id="tombolMode" aria-pressed="false">Jelajah bebas</button>
   </header>
+
+  <!-- Mode cerita: bab-bab ilmiah yang digulir; kamera mengikuti bab yang sedang dibaca -->
+  <main class="cerita" id="cerita"></main>
+  <nav class="indeks" id="indeks" aria-label="Daftar bab"></nav>
 
   <!-- Rel kiri: daftar benda langit sebagai teks -->
   <nav class="rel" id="rel" aria-label="Benda langit">
@@ -88,6 +93,10 @@
     Tekstur planet: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0).
   </footer>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="angkasa-isi.js"></script>
   <script src="angkasa.js"></script>
 </body>
 </html>
